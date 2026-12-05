@@ -310,9 +310,14 @@ describe('Phase 2 Verification: RBAC, Upload/AI Guardrails & Two-User Socket.IO'
 
       await new Promise((resolve) => setTimeout(resolve, 150));
       expect(bystanderLeak).toBe(false);
-      sBystander.disconnect();
 
-      // Offline event
+      const bystanderOffline = new Promise((resolve) => {
+        sAdmin.once('user_offline', resolve);
+      });
+      sBystander.disconnect();
+      await bystanderOffline;
+
+      // Offline event for member
       const offlinePromise = new Promise((resolve) => sAdmin.once('user_offline', resolve));
       sMember.disconnect();
       const offlineEvt = await offlinePromise;
