@@ -6,6 +6,7 @@ const mongoSanitize = require('express-mongo-sanitize');
 const morgan = require('morgan');
 
 const env = require('./config/env');
+const ApiError = require('./utils/ApiError');
 const logger = require('./utils/logger');
 const { isCloudinaryConfigured } = require('./config/cloudinary');
 const { isGeminiConfigured } = require('./services/aiService');
@@ -38,7 +39,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(new Error('Origin not allowed by CORS'));
+      return callback(new ApiError(403, 'Origin not allowed by CORS'));
     },
     credentials: true,
   })

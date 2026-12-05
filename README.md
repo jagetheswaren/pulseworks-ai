@@ -4,31 +4,50 @@
 
 ---
 
+## Project Objectives
+
+- Enable secure team authentication using bcrypt password hashing and `HttpOnly` JWT cookies.
+- Enforce backend role-based access control (`admin` and `member`) across all protected routes and resources.
+- Provide full task lifecycle management (CRUD, assignment, status tracking, priorities, due dates, search, filtering, sorting, and pagination).
+- Support secure cloud attachments via Multer + Cloudinary with MIME, extension, magic-byte, and 5 MB size validation.
+- Deliver server-side Gemini AI task summarization and grounded **Ask Your Documents** Q&A over extracted PDF text.
+- Provide authenticated real-time messaging, presence, typing indicators, read receipts, notifications, and live workspace activity tracking via Socket.IO.
+
+---
+
 ## Architecture
 
-```text
-React (Vite + Tailwind + Lazy Routes)
-   │
-   ├── Axios (withCredentials: true) ──► Express API (/api/v1) ──► MongoDB (Mongoose)
-   │                                         │
-   │                                         ├── Multer (5 MB, magic bytes) ──► Cloudinary CDN
-   │                                         ├── Google Gemini API (server-side)
-   │                                         └── Winston Audit Logger (console + logs/*.log)
-   │
-   └── socket.io-client (HttpOnly JWT cookie) ──► Socket.IO Server (presence, chat, alerts, feed)
+```mermaid
+flowchart LR
+    Users["Users (Desktop / Mobile)"] --> Vercel["Vercel (React + Vite Frontend)"]
+    Vercel -->|Axios withCredentials| Render["Render (Express API /api/v1)"]
+    Vercel -->|Socket.IO JWT Cookie| Render
+    Render --> Mongo["MongoDB Atlas (pulseworks_ai)"]
+    Render --> Cloudinary["Cloudinary CDN (PNG / JPG / PDF)"]
+    Render --> Gemini["Google Gemini API (gemini-3.5-flash-lite)"]
 ```
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, Vite, React Router DOM, Tailwind CSS, React Hook Form, Zod, Axios, Socket.IO Client, Recharts, Lucide React, date-fns |
+| Backend | Node.js, Express.js, Mongoose, bcrypt, jsonwebtoken, cookie-parser, Zod, Multer, Cloudinary SDK, `@google/generative-ai`, `pdf-parse`, Socket.IO, Winston, Morgan |
+| Security | Helmet, strict CORS allowlist, `express-rate-limit`, `express-mongo-sanitize`, CSRF origin check, `HttpOnly` cookies |
+| Testing | Jest, Supertest, `mongodb-memory-server`, `socket.io-client` |
 
 ---
 
 ## Features
 
-- **Authentication & Security:** Register, login, logout, password change, bcrypt hashing (12 rounds), JWT stored in `HttpOnly` cookies (`SameSite=None; Secure` in production), Helmet HTTP headers, strict CORS allowlist with credentials, `express-mongo-sanitize`, rate limiting, CSRF origin verification, and centralized Winston audit logging.
-- **Role-Based Access Control (RBAC):** Enforced on backend middleware and routes (`admin` vs `member`). Admins manage users, assign tasks, delete tasks, and view workspace analytics; Members manage their own or assigned tasks.
-- **Task Management:** Full CRUD, search by title, filter by status/priority, sort by due date/priority/createdAt/updatedAt, pagination, and live dashboard statistics.
-- **File Uploads (Cloudinary + Multer):** Memory-buffered uploads validated by MIME type, file extension, magic-byte file signature, and 5 MB max size (`PNG`, `JPG`, `PDF`).
-- **Gemini AI Integration:** Server-side AI task summarization (`POST /api/v1/ai/tasks/:taskId/summarize`) and grounded **Ask Your Documents** Q&A over extracted PDF attachment text (`POST /api/v1/ai/tasks/:taskId/ask-documents`), protected by dedicated AI rate limiting.
-- **Real-Time Communication (Socket.IO):** JWT cookie-authenticated socket handshake, online/offline presence, private 1-on-1 messaging with MongoDB persistence, typing indicators, read receipts, real-time notifications, and a live workspace activity feed.
-- **Optimized Flat UI:** Clean flat design system built with Tailwind CSS, Poppins typography, and `React.lazy()` + `Suspense` route-based code splitting across desktop, tablet, and mobile viewports.
+- **Authentication & Security:** Register, login, logout, silent session check, password change, bcrypt hashing (12 rounds), JWT stored in `HttpOnly` cookies (`SameSite=None; Secure` in production), Helmet headers, rate limiting, and Winston audit logging.
+- **Role-Based Access Control (RBAC):** Enforced in backend middleware and controllers (`admin` vs `member`).
+- **Task Management:** Full CRUD, title search, status/priority filters, priority-weighted & date sorting, pagination, and aggregated dashboard analytics.
+- **Cloud Uploads:** Memory-buffered uploads validated by MIME type, extension, magic-byte signature, and 5 MB max size (`PNG`, `JPG`, `PDF`).
+- **Gemini AI Integration:** Task summarization (`POST /api/v1/ai/tasks/:taskId/summarize`) and grounded **Ask Your Documents** Q&A (`POST /api/v1/ai/tasks/:taskId/ask-documents`), protected by dedicated AI rate limiting.
+- **Real-Time Communication:** JWT cookie-authenticated Socket.IO connections, online/offline status, private messaging, typing indicators, read receipts, notifications, and live activity feed.
 
 ---
 
@@ -41,6 +60,45 @@ React (Vite + Tailwind + Lazy Routes)
 | Task Detail, Cloudinary & Gemini AI | Mobile Dashboard (`375px`) |
 |---|---|
 | ![Task Detail AI](docs/screenshots/task-detail-ai.png) | ![Mobile Dashboard](docs/screenshots/mobile-dashboard.png) |
+
+---
+
+## Authentication Workflow
+
+1. **Register / Login:** Credentials are validated with Zod (`POST /api/v1/auth/register` or `/login`). Passwords are verified via `bcrypt.compare`. Login always returns `"Invalid email or password"` on bad email or password, and blocks deactivated accounts (`403`).
+2. **Cookie Issuance:** Backend signs a JWT and sets an `HttpOnly` cookie (`pw_token`), configured with `SameSite=Lax` in development and `SameSite=None; Secure` in production HTTPS.
+3. **Session Restoration & Protected Routes:** Frontend restores session via `GET /api/v1/auth/session` (silent check) and protected APIs enforce `authenticateUser` (`401` if missing/expired/invalid) + `verifyCsrfOrigin` on state-changing requests.
+4. **Logout:** `POST /api/v1/auth/logout` clears the cookie and disconnects the active Socket.IO session.
+
+---
+
+## Role-Based Access Control (RBAC)
+
+| Capability | Admin | Member |
+|---|---|---|
+| Register / Login / Own Profile | Yes | Yes |
+| View & Update Tasks | All workspace tasks | Assigned or created tasks only |
+| Create Tasks | Yes (can assign anyone) | Yes (cannot assign to other users) |
+| Assign Tasks & Delete Tasks | Yes | No (`403 Forbidden`) |
+| Manage Users / Roles / Status | Yes (Primary Admin protected) | No (`403 Forbidden`) |
+| Analytics & Activity Scope | Workspace-wide | Personal / authorized tasks |
+
+---
+
+## Cloud & AI Integrations
+
+- **Cloudinary (`backend/src/controllers/uploadController.js`):** Files are buffered in memory via Multer (`5 MB` limit), verified against PNG/JPEG/PDF magic bytes, uploaded via `cloudinary.uploader.upload_stream` into `pulseworks-ai/tasks`, and deleted remotely on removal or task deletion. Only HTTPS URLs and metadata are stored in MongoDB.
+- **Gemini AI (`backend/src/services/aiService.js`):** Uses `gemini-3.5-flash-lite` exclusively from the backend (`GEMINI_API_KEY` never enters the frontend bundle). PDF attachments have text extracted via `pdf-parse` (`Uint8Array.from`) during upload so **Ask Your Documents** answers using only grounded document excerpts and cites source filenames.
+
+---
+
+## Database Structure (`pulseworks_ai`)
+
+- **`users` (`User`):** `name`, `email` (unique), `password` (bcrypt hash, `select: false`), `role` (`admin` | `member`), `isActive`, `isPrimaryAdmin`, `avatar`, `notificationPrefs`, timestamps.
+- **`tasks` (`Task`):** `title` (3–120), `description`, `status` (`pending` | `in_progress` | `completed`), `priority` (`low` | `medium` | `high`), `dueDate`, `assignedTo` (ref `User`), `createdBy` (ref `User`), `attachments[]` (`url`, `publicId`, `resourceType`, `name`, `size`, `mimeType`, `extractedText`), `aiSummary`, timestamps. Indexed on `assignedTo`, `createdBy`, `status`, `priority`, `dueDate`, `createdAt`.
+- **`notifications` (`Notification`):** `recipient`, `sender`, `title`, `message`, `type`, `relatedTask`, `isRead`, timestamps. Indexed on `(recipient, createdAt)`.
+- **`messages` (`Message`):** `conversationId` (sorted user pair), `sender`, `receiver`, `content`, `isRead`, timestamps. Indexed on `(conversationId, createdAt)` and `(receiver, isRead)`.
+- **`activitylogs` (`ActivityLog`):** `user`, `action`, `description`, `entityType`, `entityId`, `metadata`, `timestamp`. Indexed on `timestamp` and `(user, timestamp)`.
 
 ---
 
@@ -98,13 +156,13 @@ npm install
 ```
 
 Configure `backend/.env`:
-- `MONGO_URI` (local MongoDB or Atlas URI — e.g. `mongodb://127.0.0.1:27017/pulseworks_ai`)
-- `JWT_SECRET` (strong random secret)
+- `MONGO_URI=mongodb://127.0.0.1:27017/pulseworks_ai`
+- `JWT_SECRET=<random-secret>`
 - `CLIENT_URL=http://localhost:5173`
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - `GEMINI_API_KEY`
 
-Seed sample demo accounts & tasks (for development testing only; change passwords in production):
+Seed sample development accounts & tasks (for local testing only; change passwords in production):
 ```bash
 npm run seed
 ```
@@ -148,25 +206,16 @@ npm run build
 
 ---
 
-## Production Deployment (MongoDB Atlas + Render + Vercel)
+## Deployment Instructions (MongoDB Atlas + Render + Vercel)
 
-1. **MongoDB Atlas:** Create a cluster and dedicated database (`pulseworks_ai`), create a database user, restrict network IP access appropriately, and copy the SRV connection string.
+1. **MongoDB Atlas:** Create a cluster and `pulseworks_ai` database, create a database user, restrict network access, and copy the SRV URI.
 2. **Backend (Render):**
-   - Connect your GitHub repository using `render.yaml` (`rootDir: backend`, `buildCommand: npm install`, `startCommand: npm start`, `healthCheckPath: /api/v1/health`).
-   - Set environment variables on Render:
-     - `NODE_ENV=production`
-     - `MONGO_URI=<atlas-connection-string>`
-     - `JWT_SECRET=<strong-random-64-char-hex-secret>`
-     - `CLIENT_URL=https://<your-vercel-app>.vercel.app`
-     - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
-     - `GEMINI_API_KEY`
-     - `SYSTEM_BANNER=PulseWorks AI | production`
+   - Connect `jagetheswaren/pulseworks-ai` using `render.yaml` (`rootDir: backend`, `buildCommand: npm install`, `startCommand: npm start`, `healthCheckPath: /api/v1/health`).
+   - Configure environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `SYSTEM_BANNER=PulseWorks AI | production`.
 3. **Frontend (Vercel):**
-   - Import the repository with Root Directory set to `frontend` (`frontend/vercel.json` handles SPA rewrites).
-   - Set environment variables on Vercel:
-     - `VITE_API_URL=https://<your-render-service>.onrender.com/api/v1`
-     - `VITE_SOCKET_URL=https://<your-render-service>.onrender.com`
-4. **Post-Deploy Verification:** Confirm `/api/v1/health` returns `200`, verify login sets `HttpOnly; Secure; SameSite=None` cookie over HTTPS, verify Socket.IO connects, and test Cloudinary upload + Gemini summary in production.
+   - Import `jagetheswaren/pulseworks-ai`, set **Root Directory** to `frontend` (`frontend/vercel.json` handles SPA rewrites).
+   - Configure environment variables: `VITE_API_URL=https://<render-service>.onrender.com/api/v1` and `VITE_SOCKET_URL=https://<render-service>.onrender.com`.
+4. **Connect & Verify:** Set Render `CLIENT_URL` to your exact Vercel HTTPS origin (`https://<app>.vercel.app`), redeploy Render if needed, and verify `/api/v1/health`, login/cookies, Socket.IO, Cloudinary uploads, and Gemini AI in Chrome.
 
 ---
 
@@ -207,3 +256,14 @@ npm run build
 | Chat | `GET /chat/:conversationId/messages` | Participant | Load message history |
 | Chat | `POST /chat/:conversationId/messages` | Participant | Send message |
 | Activity | `GET /activity` | Authenticated | Role-scoped workspace activity feed |
+
+---
+
+## Deployment Status
+
+| Service | Status | URL / Target |
+|---|---|---|
+| GitHub Repository | ✅ Pushed | https://github.com/jagetheswaren/pulseworks-ai (`main`) |
+| MongoDB Atlas | ⏳ Pending account setup | Target DB: `pulseworks_ai` |
+| Render Backend | ⏳ Pending account deploy | Blueprint: `render.yaml` |
+| Vercel Frontend | ⏳ Pending account deploy | Root: `frontend/` (`frontend/vercel.json`) |
