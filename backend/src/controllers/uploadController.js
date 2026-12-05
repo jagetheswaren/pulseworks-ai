@@ -86,6 +86,7 @@ const uploadTaskAttachment = asyncHandler(async (req, res) => {
     entityType: 'upload',
     entityId: task._id,
     endpoint: `POST /api/v1/uploads/task/${taskId}`,
+    targetUserIds: [task.createdBy, task.assignedTo],
   });
 
   const safeAttachment = savedAttachment.toObject();
@@ -142,6 +143,7 @@ const deleteTaskAttachment = asyncHandler(async (req, res) => {
     entityType: 'upload',
     entityId: task._id,
     endpoint: `DELETE /api/v1/uploads/${attachmentId}`,
+    targetUserIds: [task.createdBy, task.assignedTo],
   });
 
   return sendSuccess(res, 200, 'Attachment removed successfully');

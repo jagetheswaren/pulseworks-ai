@@ -53,6 +53,7 @@ const verifyCsrfOrigin = (req, _res, next) => {
   }
 
   const origin = req.get('origin');
+  const referer = req.get('referer');
   const allowedOrigins = env.clientUrl
     .split(',')
     .map((o) => o.trim().replace(/\/+$/, ''))
@@ -60,6 +61,17 @@ const verifyCsrfOrigin = (req, _res, next) => {
 
   if (origin && !allowedOrigins.includes(origin)) {
     return next(new ApiError(403, 'Cross-origin state-changing request blocked.'));
+  }
+
+  if (!origin && referer) {
+    try {
+      const refOrigin = new URL(referer).origin;
+      if (!allowedOrigins.includes(refOrigin)) {
+        return next(new ApiError(403, 'Cross-origin state-changing request blocked.'));
+      }
+    } catch {
+      return next(new ApiError(403, 'Invalid request referer.'));
+    }
   }
 
   return next();

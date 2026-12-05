@@ -11,8 +11,8 @@ const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const listUsers = asyncHandler(async (req, res) => {
   const { search = '' } = req.query;
   const filter = {};
-  if (search.trim()) {
-    const regex = new RegExp(escapeRegex(search.trim()), 'i');
+  if (typeof search === 'string' && search.trim()) {
+    const regex = new RegExp(escapeRegex(search.trim().slice(0, 100)), 'i');
     filter.$or = [{ name: regex }, { email: regex }];
   }
 
@@ -144,6 +144,7 @@ const updateUserStatus = asyncHandler(async (req, res) => {
       io.to(`user:${targetUser._id}`).emit('account_deactivated', {
         message: 'Your account has been deactivated by an administrator.',
       });
+      io.in(`user:${targetUser._id}`).disconnectSockets(true);
     }
   }
 

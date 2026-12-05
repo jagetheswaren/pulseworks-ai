@@ -18,6 +18,7 @@ const recordActivity = async ({
   endpoint = null,
   metadata = {},
   emitToWorkspace = true,
+  targetUserIds = [],
 }) => {
   logAudit({
     action,
@@ -40,7 +41,12 @@ const recordActivity = async ({
   const populated = await ActivityLog.findById(entry._id).populate('user', 'name email role avatar');
 
   if (emitToWorkspace && ioInstance) {
-    ioInstance.to('workspace').emit('activity_created', populated);
+    const rooms = new Set(['admins']);
+    if (userId) rooms.add(`user:${userId}`);
+    (targetUserIds || []).forEach((id) => {
+      if (id) rooms.add(`user:${id}`);
+    });
+    ioInstance.to(Array.from(rooms)).emit('activity_created', populated);
   }
 
   return populated;

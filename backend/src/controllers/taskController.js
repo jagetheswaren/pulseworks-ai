@@ -19,8 +19,13 @@ const isTaskAuthorized = (task, user) => {
 
 const emitTaskRoomEvent = (event, task) => {
   const io = getSocketIo();
-  if (!io) return;
-  io.to('workspace').emit(event, task);
+  if (!io || !task) return;
+  const rooms = new Set(['admins']);
+  const createdById = task.createdBy?._id || task.createdBy;
+  const assignedToId = task.assignedTo?._id || task.assignedTo;
+  if (createdById) rooms.add(`user:${createdById}`);
+  if (assignedToId) rooms.add(`user:${assignedToId}`);
+  io.to(Array.from(rooms)).emit(event, task);
 };
 
 const createTask = asyncHandler(async (req, res) => {
@@ -59,6 +64,7 @@ const createTask = asyncHandler(async (req, res) => {
     entityType: 'task',
     entityId: task._id,
     endpoint: 'POST /api/v1/tasks',
+    targetUserIds: validAssignee ? [validAssignee._id] : [],
   });
 
   if (validAssignee && String(validAssignee._id) !== String(req.user._id)) {
@@ -99,20 +105,26 @@ const getTasks = asyncHandler(async (req, res) => {
     match.$or = [{ assignedTo: req.user._id }, { createdBy: req.user._id }];
   }
 
-  if (search && search.trim()) {
-    match.title = new RegExp(escapeRegex(search.trim()), 'i');
+  if (typeof search === 'string' && search.trim()) {
+    match.title = new RegExp(escapeRegex(search.trim().slice(0, 100)), 'i');
   }
 
-  if (status && ['pending', 'in_progress', 'completed'].includes(status)) {
+  if (typeof status === 'string' && ['pending', 'in_progress', 'completed'].includes(status)) {
     match.status = status;
   }
 
-  if (priority && ['low', 'medium', 'high'].includes(priority)) {
+  if (typeof priority === 'string' && ['low', 'medium', 'high'].includes(priority)) {
     match.priority = priority;
   }
 
-  if (assignedTo && req.user.role === 'admin') {
-    match.assignedTo = assignedTo === 'unassigned' ? null : assignedTo;
+  if (typeof assignedTo === 'string' && assignedTo && req.user.role === 'admin') {
+    if (assignedTo === 'unassigned') {
+      match.assignedTo = null;
+    } else if (/^[a-fA-F0-9]{24}$/.test(assignedTo)) {
+      match.assignedTo = assignedTo;
+    } else {
+      throw new ApiError(400, 'Invalid assignee filter ID');
+    }
   }
 
   const direction = sortOrder === 'asc' ? 1 : -1;
@@ -340,6 +352,7 @@ const updateTask = asyncHandler(async (req, res) => {
     entityType: 'task',
     entityId: task._id,
     endpoint: `PATCH /api/v1/tasks/${task._id}`,
+    targetUserIds: [task.createdBy, task.assignedTo],
   });
 
   if (task.assignedTo && String(task.assignedTo._id) !== previousAssignee) {
@@ -405,6 +418,7 @@ const assignTask = asyncHandler(async (req, res) => {
     entityType: 'task',
     entityId: task._id,
     endpoint: `POST /api/v1/tasks/${task._id}/assign`,
+    targetUserIds: [task.createdBy, targetUser?._id],
   });
 
   if (targetUser) {

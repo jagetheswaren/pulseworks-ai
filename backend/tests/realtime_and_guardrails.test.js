@@ -276,7 +276,26 @@ describe('Phase 2 Verification: RBAC, Upload/AI Guardrails & Two-User Socket.IO'
       const readEvt = await readPromise;
       expect(readEvt.readBy).toBe(String(member._id));
 
-      // Real-time task assignment notification + activity feed
+      // Real-time task assignment notification + activity feed (and bystander isolation)
+      const { cookie: bystanderCookie } = await createUserWithCookie({
+        name: 'Bystander Member',
+        email: 'bystander@test.com',
+      });
+      const sBystander = ioClient(baseUrl, {
+        extraHeaders: { Cookie: bystanderCookie },
+        transports: ['websocket'],
+        reconnection: false,
+      });
+      await new Promise((resolve) => sBystander.on('connect', resolve));
+
+      let bystanderLeak = false;
+      sBystander.on('task_created', () => {
+        bystanderLeak = true;
+      });
+      sBystander.on('activity_created', () => {
+        bystanderLeak = true;
+      });
+
       const notifPromise = new Promise((resolve) => sMember.once('new_notification', resolve));
       const activityPromise = new Promise((resolve) => sMember.once('activity_created', resolve));
 
@@ -288,6 +307,10 @@ describe('Phase 2 Verification: RBAC, Upload/AI Guardrails & Two-User Socket.IO'
       const [notif, activity] = await Promise.all([notifPromise, activityPromise]);
       expect(notif.type).toBe('task_assigned');
       expect(activity.action).toBe('task_created');
+
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      expect(bystanderLeak).toBe(false);
+      sBystander.disconnect();
 
       // Offline event
       const offlinePromise = new Promise((resolve) => sAdmin.once('user_offline', resolve));

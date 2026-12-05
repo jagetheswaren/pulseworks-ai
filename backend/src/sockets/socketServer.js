@@ -66,6 +66,9 @@ const initSocketServer = (httpServer) => {
 
     socket.join(`user:${userId}`);
     socket.join('workspace');
+    if (socket.user.role === 'admin') {
+      socket.join('admins');
+    }
 
     if (!onlineUsersMap.has(userId)) {
       onlineUsersMap.set(userId, new Set());

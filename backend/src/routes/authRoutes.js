@@ -12,6 +12,6 @@ router.post('/login', authLimiter, validate(loginSchema), login);
 router.post('/logout', logout);
 router.get('/session', getSession);
 router.get('/me', authenticateUser, getMe);
-router.patch('/password', authenticateUser, validate(changePasswordSchema), changePassword);
+router.patch('/password', authLimiter, authenticateUser, validate(changePasswordSchema), changePassword);
 
 module.exports = router;
