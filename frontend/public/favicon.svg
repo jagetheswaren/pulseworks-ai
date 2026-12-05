@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#111111"/>
+  <text x="12" y="42" fill="#FFFFFF" font-family="Poppins, Arial, sans-serif" font-weight="700" font-size="24">PW</text>
+  <circle cx="51" cy="14" r="5" fill="#F6A57C"/>
+</svg>
