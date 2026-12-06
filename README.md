@@ -1,5 +1,10 @@
 # PulseWorks AI
 
+[![CI](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/ci.yml)
+[![Publish Packages](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/packages.yml/badge.svg)](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/packages.yml)
+[![Release](https://img.shields.io/github/v/release/jagetheswaren/pulseworks-ai)](https://github.com/jagetheswaren/pulseworks-ai/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-111111.svg)](LICENSE)
+
 **PulseWorks AI** is a secure, full-stack MERN team collaboration and intelligent task management platform with role-based access control (RBAC), real-time Socket.IO communication, cloud file attachments, and Gemini AI task summarization & document Q&A.
 
 ---
@@ -259,11 +264,36 @@ npm run build
 
 ---
 
+## Docker & GitHub Packages
+
+Run the entire stack (MongoDB, Express API, and Nginx-served React frontend) with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Prebuilt container images are published to **GitHub Packages (GHCR)** via `.github/workflows/packages.yml`:
+- `ghcr.io/jagetheswaren/pulseworks-ai-backend:latest`
+- `ghcr.io/jagetheswaren/pulseworks-ai-frontend:latest`
+
+---
+
+## Contributing, Security & License
+
+- **Contributor:** [@jagetheswaren](https://github.com/jagetheswaren)
+- **Contributing Guide:** See [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Security Policy:** See [SECURITY.md](SECURITY.md)
+- **License:** [MIT License](LICENSE)
+
+---
+
 ## Deployment Status
 
 | Service | Status | URL / Target |
 |---|---|---|
 | GitHub Repository | ✅ Pushed | https://github.com/jagetheswaren/pulseworks-ai (`main`) |
+| GitHub Release | ✅ Published | https://github.com/jagetheswaren/pulseworks-ai/releases/tag/v1.0.0 |
+| GitHub Packages (GHCR) | ✅ Configured | `ghcr.io/jagetheswaren/pulseworks-ai-{backend,frontend}` |
 | MongoDB Atlas | ⏳ Pending account setup | Target DB: `pulseworks_ai` |
 | Render Backend | ⏳ Pending account deploy | Blueprint: `render.yaml` |
 | Vercel Frontend | ⏳ Pending account deploy | Root: `frontend/` (`frontend/vercel.json`) |
