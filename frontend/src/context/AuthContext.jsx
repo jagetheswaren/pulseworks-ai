@@ -9,6 +9,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [systemBanner, setSystemBanner] = useState('PulseWorks AI');
+  const [backendOnline, setBackendOnline] = useState(true);
 
   const fetchSession = useCallback(async () => {
     try {
@@ -18,6 +19,9 @@ export const AuthProvider = ({ children }) => {
       ]);
       if (healthRes.status === 'fulfilled' && healthRes.value?.data?.systemBanner) {
         setSystemBanner(healthRes.value.data.systemBanner);
+        setBackendOnline(true);
+      } else if (healthRes.status === 'rejected') {
+        setBackendOnline(false);
       }
       if (sessionRes.status === 'fulfilled' && sessionRes.value?.data?.authenticated) {
         setUser(sessionRes.value.data.user);
@@ -26,6 +30,7 @@ export const AuthProvider = ({ children }) => {
       }
     } catch {
       setUser(null);
+      setBackendOnline(false);
     } finally {
       setLoading(false);
     }
@@ -72,6 +77,7 @@ export const AuthProvider = ({ children }) => {
         user,
         loading,
         systemBanner,
+        backendOnline,
         isAdmin: user?.role === 'admin',
         login,
         register,

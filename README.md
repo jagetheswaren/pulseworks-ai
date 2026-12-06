@@ -1,6 +1,7 @@
 # PulseWorks AI
 
 [![CI](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/ci.yml)
+[![Deploy Pages](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/pages.yml/badge.svg)](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/pages.yml)
 [![Publish Packages](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/packages.yml/badge.svg)](https://github.com/jagetheswaren/pulseworks-ai/actions/workflows/packages.yml)
 [![Release](https://img.shields.io/github/v/release/jagetheswaren/pulseworks-ai)](https://github.com/jagetheswaren/pulseworks-ai/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111.svg)](LICENSE)
@@ -292,6 +293,7 @@ Prebuilt container images are published to **GitHub Packages (GHCR)** via `.gith
 | Service | Status | URL / Target |
 |---|---|---|
 | GitHub Repository | ✅ Pushed | https://github.com/jagetheswaren/pulseworks-ai (`main`) |
+| GitHub Pages (Frontend) | ✅ Deployed | https://jagetheswaren.github.io/pulseworks-ai/ |
 | GitHub Release | ✅ Published | https://github.com/jagetheswaren/pulseworks-ai/releases/tag/v1.0.0 |
 | GitHub Packages (GHCR) | ✅ Configured | `ghcr.io/jagetheswaren/pulseworks-ai-{backend,frontend}` |
 | MongoDB Atlas | ⏳ Pending account setup | Target DB: `pulseworks_ai` |
