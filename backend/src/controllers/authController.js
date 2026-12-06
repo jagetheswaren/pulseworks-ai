@@ -13,12 +13,15 @@ const signToken = (userId) =>
     expiresIn: env.jwtExpiresIn,
   });
 
-const getCookieOptions = () => {
+const getCookieOptions = (req) => {
   const isProd = env.nodeEnv === 'production';
+  const origin = req?.get?.('origin') || '';
+  const isHttpsOrigin = origin.startsWith('https://');
+  const crossSite = isProd || isHttpsOrigin;
   return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'none' : 'lax',
+    secure: crossSite,
+    sameSite: crossSite ? 'none' : 'lax',
     maxAge: 24 * 60 * 60 * 1000, // 1 day
     path: '/',
   };
@@ -41,7 +44,7 @@ const register = asyncHandler(async (req, res) => {
   });
 
   const token = signToken(user._id);
-  res.cookie(COOKIE_NAME, token, getCookieOptions());
+  res.cookie(COOKIE_NAME, token, getCookieOptions(req));
 
   await recordActivity({
     userId: user._id,
@@ -93,7 +96,7 @@ const login = asyncHandler(async (req, res) => {
   }
 
   const token = signToken(user._id);
-  res.cookie(COOKIE_NAME, token, getCookieOptions());
+  res.cookie(COOKIE_NAME, token, getCookieOptions(req));
 
   await recordActivity({
     userId: user._id,
@@ -110,12 +113,12 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
-  const isProd = env.nodeEnv === 'production';
+  const { httpOnly, secure, sameSite, path } = getCookieOptions(req);
   res.clearCookie(COOKIE_NAME, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'none' : 'lax',
-    path: '/',
+    httpOnly,
+    secure,
+    sameSite,
+    path,
   });
 
   if (req.user) {
