@@ -22,4 +22,4 @@ The critical finding was `tar` in the `bcrypt@5` -> `@mapbox/node-pre-gyp` depen
 
 Final `npm audit`: 24 vulnerabilities (20 moderate, 4 high, 0 critical). High findings remain in the Socket.IO/WebSocket dependency chain and Zod. Their suggested upgrades involve breaking changes, so `npm audit fix --force` was not run.
 
-See [jest-execution.log](./jest-execution.log) for the actual test-run output.
+See [jest-execution.log](./jest-execution.log) for the actual test-run output and [jest-execution.png](./jest-execution.png) for the execution screenshot.
