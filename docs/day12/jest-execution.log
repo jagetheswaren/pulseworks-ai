@@ -1,0 +1,13 @@
+> pulseworks-ai-backend@1.0.0 test
+> cross-env NODE_ENV=test jest --runInBand --forceExit
+
+PASS tests/realtime_and_guardrails.test.js (10.817 s)
+PASS tests/api.test.js (9.04 s)
+PASS tests/day12_api.test.js
+
+Test Suites: 3 passed, 3 total
+Tests:       25 passed, 25 total
+Snapshots:   0 total
+Time:        24.609 s, estimated 35 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
