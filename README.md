@@ -281,7 +281,7 @@ Prebuilt container images are published to **GitHub Packages (GHCR)** via `.gith
 
 ## Contributing, Security & License
 
-- **Contributor:** [@jagetheswaren](https://github.com/jagetheswaren)
+- **Contributor:** [@jagetheswaren](https://github.com/jagetheswaren) (attributed on all commits authored with `Jagetheswaren <jagetheswaren@gmail.com>`; the initial 4 setup commits used local Git author `PulseWorks AI Developer <dev@pulseworks.ai>`, preserved truthfully in Git history)
 - **Contributing Guide:** See [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Security Policy:** See [SECURITY.md](SECURITY.md)
 - **License:** [MIT License](LICENSE)
@@ -295,7 +295,7 @@ Prebuilt container images are published to **GitHub Packages (GHCR)** via `.gith
 | GitHub Repository | ✅ Pushed | https://github.com/jagetheswaren/pulseworks-ai (`main`) |
 | GitHub Pages (Frontend) | ✅ Deployed | https://jagetheswaren.github.io/pulseworks-ai/ |
 | GitHub Release | ✅ Published | https://github.com/jagetheswaren/pulseworks-ai/releases/tag/v1.0.0 |
-| GitHub Packages (GHCR) | ✅ Configured | `ghcr.io/jagetheswaren/pulseworks-ai-{backend,frontend}` |
-| MongoDB Atlas | ⏳ Pending account setup | Target DB: `pulseworks_ai` |
-| Render Backend | ⏳ Pending account deploy | Blueprint: `render.yaml` |
-| Vercel Frontend | ⏳ Pending account deploy | Root: `frontend/` (`frontend/vercel.json`) |
+| GitHub Packages (GHCR) | ✅ Published (`200 OK`) | `ghcr.io/jagetheswaren/pulseworks-ai-{backend,frontend}:latest` |
+| Vercel Frontend | ✅ Deployed (awaits Render `VITE_API_URL`) | https://pulseworks-ai-eight.vercel.app *(Team SSO protection enabled)* |
+| MongoDB Atlas | ⏳ Pending manual account setup | Target DB: `pulseworks_ai` |
+| Render Backend | ⏳ Pending manual account deploy | Blueprint: `render.yaml` |
