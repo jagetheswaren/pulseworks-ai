@@ -5,6 +5,11 @@ const ActivityLog = require('../models/ActivityLog');
 const Notification = require('../models/Notification');
 
 const seedDatabase = async () => {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PRODUCTION_SEED !== 'true') {
+    console.error('Refusing to seed database in production without ALLOW_PRODUCTION_SEED=true.');
+    process.exit(1);
+  }
+
   await connectDB();
 
   const existingAdmin = await User.findOne({ email: 'admin@pulseworks.ai' });
