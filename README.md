@@ -288,14 +288,15 @@ Prebuilt container images are published to **GitHub Packages (GHCR)** via `.gith
 
 ---
 
-## Deployment Status
+## Deployment Status & Live URLs
 
 | Service | Status | URL / Target |
 |---|---|---|
-| GitHub Repository | ✅ Pushed | https://github.com/jagetheswaren/pulseworks-ai (`main`) |
-| GitHub Pages (Frontend) | ✅ Deployed | https://jagetheswaren.github.io/pulseworks-ai/ |
-| GitHub Release | ✅ Published | https://github.com/jagetheswaren/pulseworks-ai/releases/tag/v1.0.0 |
-| GitHub Packages (GHCR) | ✅ Published (`200 OK`) | `ghcr.io/jagetheswaren/pulseworks-ai-{backend,frontend}:latest` |
-| Vercel Frontend | ✅ Deployed (awaits Render `VITE_API_URL`) | https://pulseworks-ai-eight.vercel.app *(Team SSO protection enabled)* |
-| MongoDB Atlas | ⏳ Pending manual account setup | Target DB: `pulseworks_ai` |
-| Render Backend | ⏳ Pending manual account deploy | Blueprint: `render.yaml` |
+| **GitHub Repository** | ✅ Live | https://github.com/jagetheswaren/pulseworks-ai (`main`) |
+| **Render Backend API** | ✅ Live & Verified (`200 OK`) | https://pulseworks-ai-backend-btjl.onrender.com |
+| **Backend Health Check** | ✅ Live & Verified (`200 OK`) | https://pulseworks-ai-backend-btjl.onrender.com/api/v1/health |
+| **MongoDB Atlas** | ✅ Connected & Verified | Project `pulseworks-AI` / Cluster `intellireview-cluster` / DB `pulseworks_ai` |
+| **Vercel Frontend** | ✅ Live & Verified (`200 OK`) | https://pulseworks-ai-eight.vercel.app |
+| **GitHub Pages (Public Frontend)** | ✅ Live & Verified (`200 OK`) | https://jagetheswaren.github.io/pulseworks-ai/ |
+| **GitHub Release** | ✅ Published | https://github.com/jagetheswaren/pulseworks-ai/releases/tag/v1.0.0 |
+| **GitHub Packages (GHCR)** | ✅ Published (`200 OK`) | `ghcr.io/jagetheswaren/pulseworks-ai-{backend,frontend}:latest` |
