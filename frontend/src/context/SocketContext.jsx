@@ -6,7 +6,8 @@ import { notificationService } from '../services/endpoints';
 
 const SocketContext = createContext(null);
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const rawSocketUrl = (import.meta.env.VITE_SOCKET_URL || '').trim().replace(/\/+$/, '');
+const SOCKET_URL = rawSocketUrl || (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
 export const SocketProvider = ({ children }) => {
   const { user, logout } = useAuth();
@@ -26,7 +27,7 @@ export const SocketProvider = ({ children }) => {
   }, [user]);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !SOCKET_URL) {
       if (socket) {
         socket.disconnect();
         setSocket(null);

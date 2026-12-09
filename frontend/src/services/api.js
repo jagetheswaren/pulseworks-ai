@@ -1,9 +1,11 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+export const API_BASE_URL = rawApiUrl || (import.meta.env.DEV ? 'http://localhost:5000/api/v1' : '');
+export const isApiConfigured = Boolean(API_BASE_URL);
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_BASE_URL || undefined,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -15,6 +17,15 @@ let onUnauthorizedCallback = null;
 export const setUnauthorizedHandler = (cb) => {
   onUnauthorizedCallback = cb;
 };
+
+api.interceptors.request.use((config) => {
+  if (!isApiConfigured) {
+    return Promise.reject(
+      new Error('Backend API URL is not configured. Set VITE_API_URL in your deployment environment.')
+    );
+  }
+  return config;
+});
 
 api.interceptors.response.use(
   (response) => response,

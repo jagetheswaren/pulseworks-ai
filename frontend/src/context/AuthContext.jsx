@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { authService, systemService } from '../services/endpoints';
-import { setUnauthorizedHandler } from '../services/api';
+import { isApiConfigured, setUnauthorizedHandler } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -12,6 +12,12 @@ export const AuthProvider = ({ children }) => {
   const [backendOnline, setBackendOnline] = useState(true);
 
   const fetchSession = useCallback(async () => {
+    if (!isApiConfigured) {
+      setBackendOnline(false);
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
       const [sessionRes, healthRes] = await Promise.allSettled([
         authService.session(),
